@@ -158,6 +158,17 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
 @container (max-width:560px){.live-heading{font-size:clamp(20px,6.6cqw,28px);gap:6px;margin:16px 0 24px}.live-year{font-size:13px}.live-grid{gap:10px 4px}.live-ring{padding:3px}.live-grade{font-size:clamp(9px,3cqw,13px);padding:3px 4px;margin-top:-3px;min-width:0}.live-name{font-size:clamp(10px,3.2cqw,14px);margin-top:4px}.live-month-heading h3{font-size:16px;padding:3px 13px}.live-month-heading{margin-bottom:12px}.live-fallback{font-size:10px}}
 @media(max-width:600px){.live-result{padding:16px 10px 8px}.live-grid{gap:10px 4px}.live-card{min-width:0}.result-tools .tool-actions{flex-wrap:wrap}.result-tools .tool-actions .btn{flex:1 1 auto;font-size:12px;padding:10px 8px}}
 
+
+/* v25: matching five-point stars for full-breakthrough result labels only. */
+.live-grade.full-result-grade,.result-face-detail .full-result-grade{display:inline-flex;align-items:center;justify-content:center;gap:.16em;min-width:0;max-width:100%;padding:4px 7px;position:relative;box-shadow:inset 0 0 0 1px #fffefd}
+.full-result-grade .full-result-star{display:block;width:.88em;height:.88em;flex:0 1 .88em;min-width:0;overflow:visible}
+.full-result-grade .full-result-text{flex:0 0 auto;white-space:nowrap}
+.full-result-grade .full-result-twinkle{display:none;position:absolute;pointer-events:none;width:13px;height:23px;overflow:visible;top:50%;transform:translateY(-50%)}
+.full-result-grade .full-result-twinkle.left{right:calc(100% + 2px)}
+.full-result-grade .full-result-twinkle.right{left:calc(100% + 2px);transform:translateY(-50%) scaleX(-1)}
+@container (min-width:720px){.live-grade.full-result-grade .full-result-twinkle{display:block}}
+@container (max-width:560px){.live-grade.full-result-grade{gap:.1em;padding:3px 2px}.full-result-grade .full-result-star{width:.76em;height:.76em;flex-basis:.76em}}
+
 </style></head>
 <body><div id="app"><section class="boot-panel"><h1>앙말정산</h1><p>월별 기록을 여는 중이에요.</p><details open><summary>이 화면에서 바뀌지 않나요?</summary><p>채팅의 첨부파일 미리보기에서는 페이지가 실행되지 않을 수 있어요.<br>파일을 기기에 저장한 다음 PC의 크롬 또는 엣지에서 열어 주세요.</p></details><noscript><p class="boot-error">이 환경에서는 자바스크립트 실행이 차단되어 있어요. 저장한 HTML 파일을 브라우저에서 열어 주세요.</p></noscript><p id="boot-error" class="boot-error" hidden></p></section></div>
 <dialog id="modal" class="modal" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="close-btn" data-action="close-modal" aria-label="닫기">×</button></div><div id="modal-body" class="modal-body"></div></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="restore-input" accept=".json,application/json" hidden>
@@ -393,6 +404,17 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     var link='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareHeading() + ' ✧ #앙말정산 #앙상블스타즈')+'&url='+encodeURIComponent(u);
     window.open(link,'_blank','noopener,noreferrer');
   }
+  var FULL_RESULT_STAR_PATH = "M12 2.2 L14.9 8.1 L21.4 9.1 Q22.7 9.3 21.7 10.4 L17 15 L18.1 21.1 Q18.3 22.4 17.1 21.8 L12 19.1 L6.9 21.8 Q5.7 22.4 5.9 21.1 L7 15 L2.3 10.4 Q1.3 9.3 2.6 9.1 L9.1 8.1 Z";
+  var FULL_RESULT_STAR_FILL = '#fff1ae', FULL_RESULT_STAR_STROKE = '#76588b', FULL_RESULT_TWINKLE_COLOR = '#d1a9e7';
+  function resultStarSvg() {
+    return '<svg class="full-result-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+FULL_RESULT_STAR_PATH+'" fill="'+FULL_RESULT_STAR_FILL+'" stroke="'+FULL_RESULT_STAR_STROKE+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function resultTwinkleSvg(side) {
+    return '<svg class="full-result-twinkle '+side+'" viewBox="0 0 13 23" aria-hidden="true" focusable="false"><path d="M5 0 Q5.7 5.1 10 6 Q5.7 6.9 5 12 Q4.3 6.9 0 6 Q4.3 5.1 5 0Z M10 15 Q10.4 18.1 13 19 Q10.4 19.9 10 23 Q9.6 19.9 7 19 Q9.6 18.1 10 15Z" fill="'+FULL_RESULT_TWINKLE_COLOR+'"/></svg>';
+  }
+  function resultGradeContent(level) {
+    return level===4 ? resultStarSvg()+'<span class="full-result-text">풀돌</span>'+resultStarSvg()+resultTwinkleSvg('left')+resultTwinkleSvg('right') : LEVELS[level];
+  }
   function resultPreview() {
     var heading=state.nickname ? state.nickname+'의 앙말정산' : '앙말정산 결과';
     var deco=CAT.resultDecorations || {};
@@ -404,7 +426,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
       out+='<section class="live-month" style="'+monthStyle(m)+'"><div class="live-month-heading"><h3>'+m+'월</h3>'+(!rr.length?'<span class="live-empty">—</span>':'')+'</div>';
       if(rr.length)out+='<div class="live-grid">'+rr.map(function(r){
         var level=state.selected[r.id], name=shortName(r), face=r.resultFace || r.face;
-        return '<button type="button" class="live-card" data-action="view-result-card" data-id="'+esc(r.id)+'" aria-label="'+esc(name+' '+LEVELS[level]+' 자세히 보기')+'"><span class="live-ring" style="background:'+(level===4?'conic-gradient('+RAINBOW.join(',')+')':gradeColor(m,level))+'">'+(face?'<img src="'+esc(src(face))+'" alt="'+esc(name)+'" loading="lazy" decoding="async">':'<span class="live-fallback">'+esc(name)+'</span>')+'</span><span class="live-grade" style="background:'+gradeBackground(m,level)+';color:'+(level===4?'#493456':monthPalette(m).ink)+'">'+LEVELS[level]+'</span><span class="live-name">'+esc(name)+'</span></button>';
+        return '<button type="button" class="live-card" data-action="view-result-card" data-id="'+esc(r.id)+'" aria-label="'+esc(name+' '+LEVELS[level]+' 자세히 보기')+'"><span class="live-ring" style="background:'+(level===4?'conic-gradient('+RAINBOW.join(',')+')':gradeColor(m,level))+'">'+(face?'<img src="'+esc(src(face))+'" alt="'+esc(name)+'" loading="lazy" decoding="async">':'<span class="live-fallback">'+esc(name)+'</span>')+'</span><span class="live-grade'+(level===4?' full-result-grade':'')+'" style="background:'+gradeBackground(m,level)+';color:'+(level===4?'#493456':monthPalette(m).ink)+'">'+resultGradeContent(level)+'</span><span class="live-name">'+esc(name)+'</span></button>';
       }).join('')+'</div>';
       out+='</section>';
     }
@@ -413,7 +435,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
   function viewResultCard(r) {
     if (!r || !picked(r))return;
     var face=r.resultFace || r.face;
-    modal(shortName(r),'<div class="result-face-detail">'+(face?'<img src="'+esc(src(face))+'" alt="'+esc(shortName(r))+'">':'')+'<p>'+esc(resultTitle(r))+'</p><span class="pill" style="background:'+gradeBackground(r.month,state.selected[r.id])+'">'+LEVELS[state.selected[r.id]]+'</span></div>'+copyrightNotice());
+    modal(shortName(r),'<div class="result-face-detail">'+(face?'<img src="'+esc(src(face))+'" alt="'+esc(shortName(r))+'">':'')+'<p>'+esc(resultTitle(r))+'</p><span class="pill'+(state.selected[r.id]===4?' full-result-grade':'')+'" style="background:'+gradeBackground(r.month,state.selected[r.id])+'">'+resultGradeContent(state.selected[r.id])+'</span></div>'+copyrightNotice());
   }
 
   function result() {
@@ -630,6 +652,18 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     var descent = metrics.actualBoundingBoxDescent || size * .15;
     text(ctx, value, cx, cy + (ascent - descent) / 2, size, 400, color, 'center');
   }
+  function paintResultStar(ctx, cx, cy, size) {
+    ctx.save(); ctx.translate(cx-size/2,cy-size/2); ctx.scale(size/24,size/24);
+    var path=new Path2D(FULL_RESULT_STAR_PATH);
+    ctx.fillStyle=FULL_RESULT_STAR_FILL; ctx.fill(path);
+    ctx.strokeStyle=FULL_RESULT_STAR_STROKE; ctx.lineWidth=1.8; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke(path); ctx.restore();
+  }
+  function paintResultTwinkles(ctx, x, y, mirror) {
+    ctx.save(); ctx.translate(x,y-11.5); if(mirror)ctx.scale(-1,1);
+    ctx.fillStyle=FULL_RESULT_TWINKLE_COLOR;
+    ctx.fill(new Path2D('M5 0 Q5.7 5.1 10 6 Q5.7 6.9 5 12 Q4.3 6.9 0 6 Q4.3 5.1 5 0Z M10 15 Q10.4 18.1 13 19 Q10.4 19.9 10 23 Q9.6 19.9 7 19 Q9.6 18.1 10 15Z'));
+    ctx.restore();
+  }
   async function generateResult() {
     var generation = ++resultGeneration; resultBlob = null;
     ['download-btn'].forEach(function (id) { var b = document.getElementById(id); if (b) b.disabled = true; });
@@ -698,9 +732,21 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
         ctx.restore();
         font(ctx, layout.labelSize);
         var badgeWidth = Math.max(layout.compact ? 48 : 56, Math.ceil(ctx.measureText(LEVELS[level]).width) + 24);
+        var fullStarSize=layout.labelSize*.88, fullStarGap=layout.labelSize*.16, fullTextWidth=ctx.measureText(LEVELS[level]).width;
+        if(level===4) badgeWidth=Math.min(layout.cell-6,Math.ceil(fullTextWidth+2*(fullStarGap+fullStarSize)+14));
         var badgeX = cx - badgeWidth / 2, badgeY = cy + radius - layout.overlap;
         ctx.fillStyle = level === 4 ? rainbowFill(ctx, badgeX, badgeY, badgeWidth, layout.badgeHeight) : gradeColor(b.month, level);
         rounded(ctx, badgeX, badgeY, badgeWidth, layout.badgeHeight, layout.badgeHeight / 2); ctx.fill();
+        if(level===4) {
+          ctx.strokeStyle='#fffefd'; ctx.lineWidth=1; ctx.stroke();
+          var starOffset=fullTextWidth/2+fullStarGap+fullStarSize/2, badgeCenterY=badgeY+layout.badgeHeight/2;
+          paintResultStar(ctx,cx-starOffset,badgeCenterY,fullStarSize);
+          paintResultStar(ctx,cx+starOffset,badgeCenterY,fullStarSize);
+          if(badgeWidth+30 <= layout.cell) {
+            paintResultTwinkles(ctx,badgeX-15,badgeCenterY,false);
+            paintResultTwinkles(ctx,badgeX+badgeWidth+15,badgeCenterY,true);
+          }
+        }
         centeredLabel(ctx, LEVELS[level], cx, badgeY + layout.badgeHeight / 2, layout.labelSize, level === 4 ? '#493456' : palette.ink);
         font(ctx, layout.nameSize); var captions = lines(ctx, shortName(r), layout.cell - 10, 2);
         var nameTop = badgeY + layout.badgeHeight + 9;
