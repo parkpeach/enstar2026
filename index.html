@@ -171,6 +171,21 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
 @container (min-width:720px){.live-grade.full-result-grade .full-result-twinkle{display:block}}
 @container (max-width:560px){.live-grade.full-result-grade{gap:.1em;padding:3px 2px}.full-result-grade .full-result-star{width:.76em;height:.76em;flex-basis:.76em}}
 
+/* v29: server switch in the existing header, and accessible shared-result actions. */
+.server-switch{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;padding:8px 11px;border:1px solid #e2d5ef;border-radius:12px;background:#f3edf8;color:#655379;font-size:13px;line-height:1.45;font-weight:750;text-decoration:none;white-space:nowrap;transition:background .15s}
+.server-switch:hover{background:#e8def3}
+.header-inner .brand{flex-shrink:0}
+.header-actions .text-btn{white-space:nowrap}
+.shared-header-actions .pill{display:inline-flex;white-space:nowrap}
+.make-own-result{white-space:nowrap}
+@media(max-width:600px){
+  .server-switch{font-size:11px;padding:7px 8px}
+  .header-inner{height:auto;min-height:66px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;row-gap:6px}
+  .header-actions{flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto}
+  .shared-header-actions .pill{font-size:11px;padding:5px 8px}
+  .result-tools:has(.make-own-result) .tool-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:8px}
+  .result-tools .tool-actions .make-own-result{white-space:normal;word-break:keep-all;line-height:1.4;gap:0}
+}
 </style></head>
 <body><div id="app"><section class="boot-panel"><h1>앙말정산</h1><p>월별 기록을 여는 중이에요.</p><details open><summary>이 화면에서 바뀌지 않나요?</summary><p>채팅의 첨부파일 미리보기에서는 페이지가 실행되지 않을 수 있어요.<br>파일을 기기에 저장한 다음 PC의 크롬 또는 엣지에서 열어 주세요.</p></details><noscript><p class="boot-error">이 환경에서는 자바스크립트 실행이 차단되어 있어요. 저장한 HTML 파일을 브라우저에서 열어 주세요.</p></noscript><p id="boot-error" class="boot-error" hidden></p></section></div>
 <dialog id="modal" class="modal" aria-labelledby="modal-title"><div class="modal-head"><h2 id="modal-title"></h2><button class="close-btn" data-action="close-modal" aria-label="닫기">×</button></div><div id="modal-body" class="modal-body"></div></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="restore-input" accept=".json,application/json" hidden>
@@ -270,8 +285,11 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
   function iconAvatar(r, level) {
     return '<span class="avatar g' + level + '" style="' + monthStyle(r.month) + '"><span class="avatar-ring"><img src="' + src(r.face) + '" alt="' + esc(r.character) + '"></span><span class="avatar-badge">' + LEVELS[level] + '</span></span>';
   }
+  function serverSwitchLink() {
+    return '<a class="server-switch" href="https://parkpeach.github.io/angmal2026jp/" aria-label="서버변경: 일본서버로 이동"><span aria-hidden="true">🔁</span>서버변경</a>';
+  }
   function header() {
-    return '<header class="header"><div class="wrap header-inner"><button class="brand" data-action="home" aria-label="앙말정산 첫 화면"><span class="brand-icon" aria-hidden="true">✦</span><span class="brand-text">앙말정산<small>MY ENSEMBLE YEAR</small></span></button><nav class="header-actions" aria-label="주 메뉴"><span class="pill">2026 · 한뮤</span><button class="text-btn" data-action="schedule">월별 목록</button><button class="text-btn" data-action="result">내 결과<span id="header-count" class="badgenumber">' + count() + '</span></button><button class="text-btn header-help" data-action="help">도움말</button></nav></div></header>';
+    return '<header class="header"><div class="wrap header-inner"><button class="brand" data-action="home" aria-label="앙말정산 첫 화면"><span class="brand-icon" aria-hidden="true">✦</span><span class="brand-text">앙말정산<small>MY ENSEMBLE YEAR</small></span></button><nav class="header-actions" aria-label="주 메뉴"><span class="pill">2026 · 한뮤</span><button class="text-btn" data-action="result">내 결과<span id="header-count" class="badgenumber">' + count() + '</span></button><button class="text-btn header-help" data-action="help">도움말</button>'+serverSwitchLink()+'</nav></div></header>';
   }
   // Shared copyright notice for the footer, help, and every banner preview.
   function copyrightNotice() {
@@ -466,7 +484,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     if(count()) {
       var options='<option value="0">1–12월 전체</option>';
       for(var m=1;m<=12;m++)options+='<option value="'+m+'" '+(filterMonth===m?'selected':'')+'>'+m+'월만 보기</option>';
-      controls='<div class="result-tools"><div class="field">'+(!sharedMode?'<label for="nickname">이름</label><input id="nickname" maxlength="20" placeholder="닉네임 (선택)" value="'+esc(state.nickname)+'">':'')+'<select id="result-month" aria-label="결과 월 범위">'+options+'</select></div><div class="tool-actions"><button class="btn primary" data-action="copy-link">결과 링크 복사</button><button class="btn" data-action="share-x">X에 공유 ↗</button><button class="btn" data-action="download" id="download-btn">이미지 저장 ↓</button></div></div>';
+      controls='<div class="result-tools"><div class="field">'+(!sharedMode?'<label for="nickname">이름</label><input id="nickname" maxlength="20" placeholder="닉네임 (선택)" value="'+esc(state.nickname)+'">':'')+'<select id="result-month" aria-label="결과 월 범위">'+options+'</select></div><div class="tool-actions"><button class="btn primary" data-action="copy-link">결과 링크 복사</button>'+(sharedMode?'<button class="btn primary make-own-result" data-action="own-home">나도 앙말정산 만들기 →</button>':'')+'<button class="btn" data-action="share-x">X에 공유 ↗</button><button class="btn" data-action="download" id="download-btn">이미지 저장 ↓</button></div></div>';
       controls+=resultPreview();
       for(var n=1;n<=12;n++) {
         if(filterMonth && n!==filterMonth)continue;
@@ -475,7 +493,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
       }
       selectedList='<details class="selected-list"><summary>선택한 기록 자세히 보기</summary>'+selectedList+'</details>';
     }else controls='<section class="empty-result"><h2>아직 담은 순간이 없어요</h2><p>월별 목록에서 원하는 단계를 골라 주세요.</p><button class="btn primary" data-action="start">골라보기 →</button></section>';
-    if(sharedMode)return '<header class="header"><div class="wrap header-inner"><button class="brand" data-action="own-home">앙말정산</button><span class="pill">2026 · 한뮤</span></div></header><main class="wrap result-page"><div class="page-top"><h1>공유된 앙말정산</h1></div>'+controls+selectedList+'<div class="shared-create"><button class="btn primary" data-action="own-home">나도 앙말정산 만들기 →</button></div></main><footer class="footer wrap">'+copyrightNotice()+'</footer>';
+    if(sharedMode)return '<header class="header"><div class="wrap header-inner shared-header-inner"><button class="brand" data-action="own-home">앙말정산</button><nav class="header-actions shared-header-actions" aria-label="주 메뉴"><span class="pill">2026 · 한뮤</span>'+serverSwitchLink()+'</nav></div></header><main class="wrap result-page"><div class="page-top"><h1>공유된 앙말정산</h1></div>'+controls+selectedList+'</main><footer class="footer wrap">'+copyrightNotice()+'</footer>';
     return header()+'<main class="wrap result-page"><div class="page-top"><div><h1>나의 앙말정산</h1></div><button class="btn" data-action="start">← 선택 수정</button></div>'+controls+selectedList+'</main>'+footer();
   }
   function render(scroll) {
