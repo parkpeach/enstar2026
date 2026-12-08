@@ -140,8 +140,10 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
 /* Result pages use normal HTML, with six columns on every viewport. */
 .live-result{padding:26px 22px 12px;color:#65516f;background:#fffefd;container-type:inline-size}
 .live-year{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:#f0e8f8;color:#79608f;font-size:15px}
-.live-heading{display:flex;align-items:center;gap:10px;margin:20px 0 30px;min-width:0;font-size:40px;line-height:1.35}
+.live-heading{display:flex;align-items:center;gap:10px;margin:20px 0 8px;min-width:0;font-size:40px;line-height:1.35}
 .live-heading h2{font-size:inherit;font-weight:400;overflow-wrap:anywhere;min-width:0;color:#5e4f6b}
+.live-summary{font-size:15px;line-height:1.6;color:#786586;margin:0 0 24px;word-break:keep-all;overflow-wrap:anywhere}
+@container (max-width:560px){.live-summary{font-size:12px;margin-bottom:18px}}
 .live-title-art{width:1.6em;height:1.6em;flex:0 0 1.6em;object-fit:contain}
 .live-month{border-top:1px solid var(--month-line);padding:14px 0 14px}
 .live-month-heading{display:flex;align-items:center;gap:14px;margin-bottom:16px}
@@ -155,7 +157,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
 .live-name{font-size:16px;line-height:1.3;margin-top:7px;overflow-wrap:anywhere;max-width:100%;color:#65516f}
 .live-fallback{font-size:14px;overflow-wrap:anywhere}
 .share-privacy{margin:8px auto 0;max-width:900px;text-align:center}.share-link-text{width:100%;min-height:100px;word-break:break-all}.shared-create{text-align:center;padding:25px 0 40px}.result-face-detail{text-align:center}.result-face-detail img{width:min(100%,360px);aspect-ratio:1;object-fit:contain;border-radius:14px;display:block;margin:0 auto 12px}.result-face-detail p{margin-bottom:12px}
-@container (max-width:560px){.live-heading{font-size:clamp(20px,6.6cqw,28px);gap:6px;margin:16px 0 24px}.live-year{font-size:13px}.live-grid{gap:10px 4px}.live-ring{padding:3px}.live-grade{font-size:clamp(9px,3cqw,13px);padding:3px 4px;margin-top:-3px;min-width:0}.live-name{font-size:clamp(10px,3.2cqw,14px);margin-top:4px}.live-month-heading h3{font-size:16px;padding:3px 13px}.live-month-heading{margin-bottom:12px}.live-fallback{font-size:10px}}
+@container (max-width:560px){.live-heading{font-size:clamp(20px,6.6cqw,28px);gap:6px;margin:16px 0 8px}.live-year{font-size:13px}.live-grid{gap:10px 4px}.live-ring{padding:3px}.live-grade{font-size:clamp(9px,3cqw,13px);padding:3px 4px;margin-top:-3px;min-width:0}.live-name{font-size:clamp(10px,3.2cqw,14px);margin-top:4px}.live-month-heading h3{font-size:16px;padding:3px 13px}.live-month-heading{margin-bottom:12px}.live-fallback{font-size:10px}}
 @media(max-width:600px){.live-result{padding:16px 10px 8px}.live-grid{gap:10px 4px}.live-card{min-width:0}.result-tools .tool-actions{flex-wrap:wrap}.result-tools .tool-actions .btn{flex:1 1 auto;font-size:12px;padding:10px 8px}}
 
 
@@ -215,6 +217,16 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
   function monthRecords(m) { return RECORDS.filter(function (r) { return r.month === m; }); }
   function monthEntries(m) { return ENTRIES.filter(function (e) { return e.month === m; }); }
   function count(m) { return RECORDS.filter(function (r) { return (!m || r.month === m) && picked(r); }).length; }
+  // One acquired card per selected record, regardless of breakthrough level.
+  function yearlyTotals() {
+    var total = 0, full = 0;
+    RECORDS.forEach(function(r) { if (picked(r)) { total++; if (state.selected[r.id] === 4) full++; } });
+    return {total: total, full: full};
+  }
+  function yearlySummary() {
+    var totals = yearlyTotals();
+    return '올해 5성 총 ' + totals.total + '개 획득, 그 중 풀돌은 ' + totals.full + '개 했어요.';
+  }
   function childRecords(e) { return e.children.map(function (id) { return BY_ID.get(id); }); }
   function normalize(s) {
     var out = { selected: {}, month: 1, nickname: '', started: false };
@@ -282,7 +294,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     }).join('') + '</div>';
   }
   function status(r) {
-    return '<p class="selection-status ' + (picked(r) ? '' : 'empty') + '" aria-live="polite">' + (picked(r) ? '✓ ' + LEVELS[state.selected[r.id]] + '으로 담았어요' : '&nbsp;') + '</p>';
+    return '<p class="selection-status ' + (picked(r) ? '' : 'empty') + '" aria-live="polite">' + (picked(r) ? '✓ ' + LEVELS[state.selected[r.id]] + (state.selected[r.id] === 0 ? '으로' : '로') + ' 담았어요' : '&nbsp;') + '</p>';
   }
   function choiceRow(r, showCharacter) {
     return '<div class="choice-row ' + (picked(r) ? 'selected' : '') + '" data-record="' + r.id + '">' + (showCharacter && r.character ? '<div class="choice-name">' + (r.multi && r.face ? '<img class="choice-portrait" src="' + src(r.face) + '" alt="" aria-hidden="true">' : '') + '<span>' + esc(r.selectionLabel || r.character) + '</span></div>' : '') + gradeButtons(r) + status(r) + '</div>';
@@ -419,7 +431,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     var heading=state.nickname ? state.nickname+'의 앙말정산' : '앙말정산 결과';
     var deco=CAT.resultDecorations || {};
     var art=function(key){return deco[key] ? '<img class="live-title-art" src="'+esc(src(deco[key]))+'" alt="" aria-hidden="true">' : '';};
-    var out='<div class="result-image-wrap live-result" aria-label="앙말정산 결과"><span class="live-year">'+esc(CAT.resultHeader)+'</span><div class="live-heading">'+art('before')+'<h2 id="live-result-title">'+esc(heading)+'</h2>'+art('after')+'</div>';
+    var out='<div class="result-image-wrap live-result" aria-label="앙말정산 결과"><span class="live-year">'+esc(CAT.resultHeader)+'</span><div class="live-heading">'+art('before')+'<h2 id="live-result-title">'+esc(heading)+'</h2>'+art('after')+'</div><p class="live-summary" id="live-result-summary">'+esc(yearlySummary())+'</p>';
     for(var m=1;m<=12;m++) {
       if(filterMonth && m!==filterMonth)continue;
       var rr=monthRecords(m).filter(picked);
@@ -439,14 +451,13 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
   }
 
   function result() {
-    var controls='', selectedList='', note='';
+    var controls='', selectedList='';
     if(sharedInvalid) return '<main class="wrap result-page"><section class="empty-result"><h2>결과 링크를 읽을 수 없어요</h2><p>주소 전체가 복사되었는지 확인해 주세요.</p><button class="btn primary" data-action="own-home">나도 앙말정산 만들기</button></section></main>';
     if(count()) {
       var options='<option value="0">1–12월 전체</option>';
       for(var m=1;m<=12;m++)options+='<option value="'+m+'" '+(filterMonth===m?'selected':'')+'>'+m+'월만 보기</option>';
       controls='<div class="result-tools"><div class="field">'+(!sharedMode?'<label for="nickname">이름</label><input id="nickname" maxlength="20" placeholder="닉네임 (선택)" value="'+esc(state.nickname)+'">':'')+'<select id="result-month" aria-label="결과 월 범위">'+options+'</select></div><div class="tool-actions"><button class="btn primary" data-action="copy-link">결과 링크 복사</button><button class="btn" data-action="share-x">X에 공유 ↗</button><button class="btn" data-action="download" id="download-btn">이미지 저장 ↓</button></div></div>';
-      note='<p class="tiny muted share-privacy">공유 링크에는 전체 선택 기록과 닉네임이 들어 있어요. 링크를 받은 누구나 볼 수 있어요. 미리보기 기능이 연결되면 링크 생성 서비스에도 이 정보가 전달돼요.</p>';
-      controls+=note+resultPreview();
+      controls+=resultPreview();
       for(var n=1;n<=12;n++) {
         if(filterMonth && n!==filterMonth)continue;
         var rr=monthRecords(n).filter(picked); if(!rr.length)continue;
@@ -524,7 +535,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     modal(e.title, '<img class="modal-image" src="' + src(e.banner) + '" alt="' + esc(e.title) + ' 배너">' + copyrightNotice());
   }
   function help() {
-    modal('도움말 · 기록 백업', '<h3>이어가기와 새로 만들기</h3><p>이어가기는 이 브라우저에 남아 있는 기록과 마지막으로 본 월을 불러와요. 새로 만들기는 확인 후 기존 기록을 초기화하고 1월부터 시작해요. 파일이나 기기를 바꿀 때는 이전 파일의 기록 백업을 내려받아 백업 불러오기로 옮겨 주세요.</p><h3>선택과 취소</h3><p>명함 / 1돌 / 2돌 / 3돌 / 풀돌 중 하나를 눌러요. 선택한 단계를 다시 누르면 취소돼요. 여러 캐릭터가 함께 있는 항목은 캐릭터별로 따로 선택해요.</p><h3>저장과 공유</h3><p>기록은 이 브라우저에 저장돼요. 다른 기기로 옮길 때는 기록 백업을 사용해 주세요. 결과 링크 복사와 X 공유는 전체 기록의 보기 전용 링크를 만들어요. 링크를 가진 누구나 닉네임과 결과를 볼 수 있어요. 이미지 저장은 원하는 경우에만 PNG 한 장을 만들어요.</p><h3>글꼴</h3><p>카페24 써라운드에어를 웹폰트로 불러와요. 첫 이용에는 인터넷 연결이 필요하며, 불러올 수 없는 환경에서는 기본 글꼴로 표시돼요.</p>' + referenceSources() + '<div class="backup-controls"><button class="btn small" data-action="backup">기록 백업</button><button class="btn small" data-action="restore">백업 불러오기</button><button class="btn small" data-action="reset">기록 초기화</button></div>' + helpCredits());
+    modal('도움말 · 기록 백업', '<h3>이어가기와 새로 만들기</h3><p>이어가기는 이 브라우저에 남아 있는 기록과 마지막으로 본 월을 불러와요. 새로 만들기는 확인 후 기존 기록을 초기화하고 1월부터 시작해요. 파일이나 기기를 바꿀 때는 이전 파일의 기록 백업을 내려받아 백업 불러오기로 옮겨 주세요.</p><h3>선택과 취소</h3><p>명함 / 1돌 / 2돌 / 3돌 / 풀돌 중 하나를 눌러요. 선택한 단계를 다시 누르면 취소돼요. 여러 캐릭터가 함께 있는 항목은 캐릭터별로 따로 선택해요.</p><h3>저장과 공유</h3><p>기록은 이 브라우저에 저장돼요. 다른 기기로 옮길 때는 기록 백업을 사용해 주세요. 결과 링크 복사와 X 공유는 전체 기록의 보기 전용 링크를 만들어요. 링크를 가진 누구나 닉네임과 결과를 볼 수 있어요. 링크 미리보기 서비스를 이용하면 해당 서비스에도 공유 기록과 닉네임이 전달돼요. 이미지 저장은 원하는 경우에만 PNG 한 장을 만들어요.</p><h3>글꼴</h3><p>카페24 써라운드에어를 웹폰트로 불러와요. 첫 이용에는 인터넷 연결이 필요하며, 불러올 수 없는 환경에서는 기본 글꼴로 표시돼요.</p>' + referenceSources() + '<div class="backup-controls"><button class="btn small" data-action="backup">기록 백업</button><button class="btn small" data-action="restore">백업 불러오기</button><button class="btn small" data-action="reset">기록 초기화</button></div>' + helpCredits());
   }
   // Canvas primitives use a path fallback rather than depending on roundRect support.
   function rounded(ctx, x, y, w, h, radius) {
@@ -683,7 +694,12 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     var resultHeading = state.nickname ? state.nickname + '의 앙말정산' : '앙말정산 결과';
     // Measure before allocating the full image; this includes unusually long nicknames.
     var headingInfo = drawResultHeading(ctx, resultHeading, titleArt, layout, titleTop);
-    var contentTop = Math.ceil(headingInfo.bottom + (layout.compact ? 24 : 30));
+    var summary = yearlySummary(), summarySize = layout.compact ? 12 : 15;
+    var summaryTop = Math.ceil(headingInfo.bottom + 8);
+    var summaryLineHeight = Math.ceil(summarySize * 1.6);
+    font(ctx, summarySize);
+    var summaryLines = lines(ctx, summary, W - P * 2, 5);
+    var contentTop = Math.ceil(summaryTop + summaryLines.length * summaryLineHeight + (layout.compact ? 18 : 24));
     var blocks = [];
     for (var m = 1; m <= 12; m++) {
       if (filterMonth && m !== filterMonth) continue;
@@ -705,6 +721,9 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     ctx.fillStyle = '#f0e8f8'; rounded(ctx, P, pillTop, pillWidth, pillHeight, pillHeight / 2); ctx.fill();
     centeredLabel(ctx, CAT.resultHeader, P + pillWidth / 2, pillTop + pillHeight / 2, pillSize, '#79608f');
     headingInfo = drawResultHeading(ctx, resultHeading, titleArt, layout, titleTop);
+    summaryLines.forEach(function(line,i) {
+      text(ctx, line, P, summaryTop + summaryLineHeight * i + summarySize, summarySize, 400, '#786586');
+    });
     var top = contentTop, details = [];
     blocks.forEach(function (b) {
       var palette = monthPalette(b.month), monthHeight = layout.compact ? 28 : 32;
@@ -771,7 +790,7 @@ html,body,button,input,select,textarea,.boot-panel{font-family:var(--font-family
     window.__angmalLastCanvas = { width:canvas.width,height:canvas.height,displayWidth:W,displayHeight:H,
       bytes:blob.size,scale:scale,selected:selected.length,ids:selected.map(function(r){return r.id;}),
       names:selected.map(shortName),colors:COLORS.slice(),monthPalettes:MONTH_PALETTES,header:CAT.resultHeader,
-      heading:headingInfo,filterMonth:filterMonth,fontLoaded:customFontLoaded,columns:layout.columns,
+      heading:headingInfo,yearlyTotals:yearlyTotals(),yearlySummary:summary,filterMonth:filterMonth,fontLoaded:customFontLoaded,columns:layout.columns,
       iconDiameter:layout.diameter,labelFontSize:layout.labelSize,nameFontSize:layout.nameSize,
       fullBreakthroughColors:RAINBOW.slice(),items:details };
     return blob;
